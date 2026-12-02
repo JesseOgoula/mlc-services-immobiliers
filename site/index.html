@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MLC Services Immobiliers | Port-Gentil, Gabon</title>
+  <meta name="description" content="MLC Services Immobiliers, agence immobilière à Port-Gentil (Gabon) : gestion, location, vente, expertise foncière et suivi sur l'île Mandji. Recherche sur-mesure par style de vie et carte de Port-Gentil." />
+  <meta name="theme-color" content="#141b10" />
+  <meta property="og:title" content="MLC Services Immobiliers | Port-Gentil, Île Mandji" />
+  <meta property="og:description" content="Gestion · Location · Vente · Expertise · Suivi. Villas, appartements et terrains titrés à Port-Gentil." />
+  <meta property="og:image" content="assets/img/hero-port-gentil.jpg?v=5.0" />
+  <link rel="icon" type="image/png" href="assets/logo/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="preload" as="image" href="assets/img/hero-port-gentil.jpg?v=5.0" />
+  <link rel="stylesheet" href="css/style.css?v=5.0" />
+</head>
+<body class="is-loading">
+
+  <!-- SVG symbols réutilisables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2l-.6-.3z" /></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" /><polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20.4s-7.5-4.7-9.2-9.2C1.6 8 3.7 4.8 7 4.8c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.3 0 5.4 3.2 4.2 6.4-1.7 4.5-9.2 9.2-9.2 9.2z" /></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></symbol>
+  </svg>
+
+  <!-- Barre de progression de lecture -->
+  <div class="readbar" aria-hidden="true"><span></span></div>
+
+  <!-- ============ PRÉCHARGEUR : logo officiel complet au trait bronze, sans trait central ============ -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__door loader__door--l"></div>
+    <div class="loader__door loader__door--r"></div>
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="-10 -10 960 580" fill="none" aria-label="MLC Services Immobiliers | Gestion · Location · Vente · Expertise · Suivie">
+        <polygon class="lm lm--b" points="21.9,375.0 101.9,375.1 280.9,161.6 459.6,375.0 540.4,374.9 281.0,65.9" />
+        <polygon class="lm lm--b" points="532.7,0.7 648.3,1.0 649.4,265.3 532.6,128.7" />
+        <polygon class="lm lm--a" points="648.1,1.5 748.6,4.9 750.5,173.8 915.7,371.0 540.4,374.9 281.0,65.9 532.6,69.7 532.7,0.7" />
+        <polygon class="lm lm--a" points="314.2,292.4 314.2,329.0 277.5,329.0 277.4,292.5" /><polygon class="lm lm--a" points="273.9,292.4 273.9,328.8 237.5,328.9 237.5,292.5" /><polygon class="lm lm--a" points="314.2,251.3 314.3,286.7 277.5,286.7 277.5,251.3" /><polygon class="lm lm--a" points="273.9,251.3 273.9,286.7 237.6,286.7 237.5,251.3" />
+        <path class="lm lm--a lm--word" d="M72.9 472.7 100.4 399.6H141.5V402.6H138.2Q133.8 402.6 131.1 404.4Q129.2 405.5 128.1 408.2Q127.3 410.2 127.3 418.4V491.5Q127.3 500.0 128.1 502.2Q128.9 504.3 131.4 505.9Q134.0 507.5 138.2 507.5H141.5V510.5H88.7V507.5H92.0Q96.5 507.5 99.2 505.8Q101.0 504.6 102.2 501.8Q103.0 499.9 103.0 491.5V409.3L64.2 510.5H62.4L23.1 410.1V488.2Q23.1 496.4 23.4 498.2Q24.4 502.3 27.7 504.9Q30.9 507.5 37.8 507.5V510.5H3.2V507.5H4.3Q7.6 507.6 10.6 506.3Q13.5 505.0 14.9 502.9Q16.4 500.8 17.3 496.9Q17.4 496.0 17.4 488.6V418.4Q17.4 410.0 16.6 407.9Q15.8 405.8 13.2 404.2Q10.7 402.6 6.5 402.6H3.2V399.6H44.5ZM169.3 485.3Q174.5 485.3 178.1 489.3Q181.7 493.3 181.7 499.0Q181.7 504.6 178.1 508.6Q174.4 512.6 169.3 512.6Q164.2 512.6 160.5 508.6Q156.9 504.6 156.9 499.0Q156.9 493.3 160.5 489.3Q164.2 485.3 169.3 485.3ZM290.7 471.6 286.9 510.5H197.2V507.5H200.5Q204.9 507.5 207.6 505.8Q209.5 504.6 210.6 501.8Q211.4 499.9 211.4 491.5V418.6Q211.4 410.1 210.6 408.0Q209.8 405.8 207.3 404.2Q204.8 402.6 200.5 402.6H197.2V399.6H251.0V402.6H246.6Q242.3 402.6 239.6 404.4Q237.6 405.5 236.5 408.3Q235.7 410.2 235.7 418.6V489.3Q235.7 497.8 236.6 500.1Q237.5 502.4 240.1 503.6Q242.0 504.3 249.1 504.3H257.5Q265.6 504.3 270.9 501.2Q276.3 498.1 280.2 491.4Q284.1 484.7 287.6 471.6ZM321.2 485.3Q326.4 485.3 330.0 489.3Q333.6 493.3 333.6 499.0Q333.6 504.6 330.0 508.6Q326.3 512.6 321.2 512.6Q316.0 512.6 312.4 508.6Q308.8 504.6 308.8 499.0Q308.8 493.3 312.4 489.3Q316.0 485.3 321.2 485.3ZM448.1 397.1V435.5H445.2Q441.9 420.5 433.0 412.5Q424.0 404.4 412.7 404.4Q403.2 404.4 395.3 410.4Q387.4 416.4 383.8 426.0Q379.1 438.4 379.1 453.5Q379.1 468.4 382.5 480.6Q385.9 492.9 393.2 499.1Q400.5 505.4 412.2 505.4Q421.7 505.4 429.6 500.8Q437.6 496.2 446.4 485.0V494.6Q437.9 504.3 428.7 508.7Q419.5 513.1 407.2 513.1Q391.0 513.1 378.4 505.9Q365.9 498.8 359.1 485.5Q352.2 472.2 352.2 457.1Q352.2 441.2 359.8 427.0Q367.4 412.8 380.2 404.9Q393.1 397.1 407.5 397.1Q418.2 397.1 430.1 402.1Q436.9 405.1 438.8 405.1Q441.2 405.1 442.9 403.2Q444.7 401.2 445.2 397.1Z" />
+        <path class="lm lm--a lm--word" d="M498.2 463.8Q490.6 463.8 484.8 462.3Q479.0 460.9 474.1 458.7V443.1H475.6Q480.6 447.3 486.6 449.5Q492.7 451.8 498.3 451.8Q499.8 451.8 502.1 451.5Q504.5 451.2 505.9 450.5Q507.6 449.8 508.8 448.4Q510.0 447.1 510.0 444.9Q510.0 442.4 508.1 440.9Q506.1 439.3 503.4 438.6Q500.0 437.7 496.1 437.0Q492.3 436.2 488.9 435.0Q481.2 432.3 477.8 427.8Q474.5 423.3 474.5 416.4Q474.5 407.2 482.4 401.5Q490.3 395.8 502.1 395.8Q508.1 395.8 514.0 397.0Q519.8 398.2 524.5 400.2V415.2H523.0Q519.3 412.1 514.0 409.9Q508.6 407.8 503.0 407.8Q500.8 407.8 499.0 408.1Q497.3 408.4 495.4 409.3Q493.8 410.0 492.7 411.4Q491.5 412.7 491.5 414.5Q491.5 417.0 493.4 418.4Q495.2 419.9 500.3 421.1Q503.7 421.9 506.8 422.6Q509.9 423.3 513.4 424.5Q520.4 427.0 523.7 431.1Q527.1 435.3 527.1 442.1Q527.1 451.9 519.3 457.8Q511.5 463.8 498.2 463.8ZM535.6 462.6V397.0H580.6V409.5H552.3V421.0H578.4V433.5H552.3V450.1H580.6V462.6ZM653.5 462.6H633.1L614.5 438.5H608.6V462.6H591.9V397.0H618.7Q624.2 397.0 628.4 397.7Q632.5 398.4 635.9 400.5Q639.5 402.8 641.6 406.2Q643.7 409.7 643.7 415.0Q643.7 422.6 640.3 427.2Q636.8 431.9 631.1 434.7ZM626.6 417.1Q626.6 414.6 625.6 412.9Q624.6 411.1 622.4 410.1Q620.8 409.4 618.9 409.3Q617.0 409.1 614.1 409.1H608.6V426.7H613.3Q616.8 426.7 619.3 426.3Q621.7 425.9 623.4 424.5Q625.0 423.3 625.8 421.6Q626.6 419.9 626.6 417.1ZM714.0 397.0 691.1 462.6H673.7L650.8 397.0H668.1L682.6 441.4L697.1 397.0ZM753.3 462.6H717.4V451.1H727.0V408.5H717.4V397.0H753.3V408.5H743.7V451.1H753.3ZM793.0 463.8Q778.1 463.8 769.3 454.9Q760.5 446.0 760.5 429.9Q760.5 414.3 769.3 405.0Q778.1 395.8 793.1 395.8Q797.1 395.8 800.2 396.2Q803.4 396.6 806.3 397.4Q808.6 398.1 811.3 399.2Q813.9 400.4 815.6 401.2V416.8H813.9Q812.7 415.8 810.9 414.3Q809.0 412.8 806.7 411.4Q804.4 410.0 801.6 409.0Q798.8 408.0 795.8 408.0Q792.1 408.0 789.1 409.2Q786.1 410.3 783.4 413.1Q780.9 415.6 779.3 419.8Q777.7 424.1 777.7 429.9Q777.7 436.0 779.4 440.2Q781.0 444.3 783.7 446.9Q786.3 449.4 789.5 450.5Q792.7 451.6 795.9 451.6Q799.2 451.6 802.2 450.5Q805.1 449.4 807.2 448.1Q809.4 446.7 811.1 445.3Q812.8 443.9 814.1 442.8H815.6V458.2Q813.8 459.1 811.4 460.1Q808.9 461.2 806.4 462.0Q803.3 462.9 800.5 463.4Q797.8 463.8 793.0 463.8ZM825.4 462.6V397.0H870.4V409.5H842.1V421.0H868.2V433.5H842.1V450.1H870.4V462.6ZM902.3 463.8Q894.6 463.8 888.9 462.3Q883.1 460.9 878.1 458.7V443.1H879.6Q884.6 447.3 890.7 449.5Q896.7 451.8 902.4 451.8Q903.8 451.8 906.1 451.5Q908.5 451.2 909.9 450.5Q911.7 449.8 912.9 448.4Q914.1 447.1 914.1 444.9Q914.1 442.4 912.1 440.9Q910.1 439.3 907.4 438.6Q904.0 437.7 900.2 437.0Q896.3 436.2 892.9 435.0Q885.2 432.3 881.9 427.8Q878.5 423.3 878.5 416.4Q878.5 407.2 886.4 401.5Q894.3 395.8 906.2 395.8Q912.1 395.8 918.0 397.0Q923.9 398.2 928.5 400.2V415.2H927.0Q923.3 412.1 918.0 409.9Q912.6 407.8 907.0 407.8Q904.8 407.8 903.1 408.1Q901.3 408.4 899.4 409.3Q897.9 410.0 896.7 411.4Q895.6 412.7 895.6 414.5Q895.6 417.0 897.4 418.4Q899.2 419.9 904.4 421.1Q907.7 421.9 910.8 422.6Q913.9 423.3 917.5 424.5Q924.4 427.0 927.8 431.1Q931.1 435.3 931.1 442.1Q931.1 451.9 923.3 457.8Q915.5 463.8 902.3 463.8Z" />
+        <path class="lm lm--a lm--word" d="M491.6 509.7V510.5H475.1V509.7H476.1Q477.5 509.7 478.3 509.2Q478.9 508.9 479.3 508.1Q479.5 507.5 479.5 505.2V484.7Q479.5 482.3 479.3 481.7Q479.0 481.1 478.2 480.7Q477.4 480.2 476.1 480.2H475.1V479.4H491.6V480.2H490.5Q489.2 480.2 488.3 480.7Q487.7 481.0 487.4 481.8Q487.1 482.4 487.1 484.7V505.2Q487.1 507.6 487.4 508.2Q487.6 508.8 488.4 509.2Q489.2 509.7 490.5 509.7ZM527.5 499.9 536.1 479.4H549.0V480.2H547.9Q546.5 480.2 545.7 480.7Q545.1 481.0 544.8 481.8Q544.5 482.4 544.5 484.7V505.2Q544.5 507.6 544.8 508.2Q545.0 508.8 545.8 509.2Q546.6 509.7 547.9 509.7H549.0V510.5H532.5V509.7H533.5Q534.9 509.7 535.7 509.2Q536.3 508.9 536.7 508.1Q536.9 507.5 536.9 505.2V482.1L524.8 510.5H524.2L511.9 482.3V504.3Q511.9 506.5 512.1 507.1Q512.4 508.2 513.4 508.9Q514.4 509.7 516.6 509.7V510.5H505.7V509.7H506.1Q507.1 509.7 508.0 509.3Q508.9 509.0 509.4 508.4Q509.9 507.8 510.1 506.7Q510.2 506.5 510.2 504.4V484.7Q510.2 482.3 509.9 481.7Q509.7 481.1 508.9 480.7Q508.1 480.2 506.7 480.2H505.7V479.4H518.6ZM584.7 499.9 593.2 479.4H606.1V480.2H605.1Q603.7 480.2 602.8 480.7Q602.3 481.0 601.9 481.8Q601.6 482.4 601.6 484.7V505.2Q601.6 507.6 601.9 508.2Q602.2 508.8 602.9 509.2Q603.7 509.7 605.1 509.7H606.1V510.5H589.6V509.7H590.6Q592.0 509.7 592.9 509.2Q593.4 508.9 593.8 508.1Q594.1 507.5 594.1 505.2V482.1L581.9 510.5H581.4L569.1 482.3V504.3Q569.1 506.5 569.2 507.1Q569.5 508.2 570.5 508.9Q571.5 509.7 573.7 509.7V510.5H562.9V509.7H563.2Q564.3 509.7 565.2 509.3Q566.1 509.0 566.5 508.4Q567.0 507.8 567.3 506.7Q567.3 506.5 567.3 504.4V484.7Q567.3 482.3 567.1 481.7Q566.8 481.1 566.0 480.7Q565.2 480.2 563.9 480.2H562.9V479.4H575.8ZM637.5 479.0Q645.0 478.7 649.8 483.3Q654.5 487.9 654.5 494.8Q654.5 500.8 651.0 505.3Q646.3 511.2 637.8 511.2Q629.3 511.2 624.6 505.5Q620.9 501.0 620.9 494.9Q620.9 487.9 625.7 483.3Q630.5 478.7 637.5 479.0ZM637.8 480.4Q633.4 480.4 631.2 484.8Q629.3 488.4 629.3 495.1Q629.3 503.0 632.2 506.8Q634.2 509.5 637.7 509.5Q640.1 509.5 641.7 508.4Q643.8 506.9 644.9 503.7Q646.1 500.4 646.1 495.3Q646.1 489.1 644.9 486.0Q643.7 483.0 641.9 481.7Q640.1 480.4 637.8 480.4ZM689.5 494.0Q694.0 495.0 695.8 496.5Q698.4 498.6 698.4 501.9Q698.4 505.4 695.6 507.7Q692.1 510.5 685.3 510.5H669.3V509.7Q671.5 509.7 672.3 509.3Q673.0 508.9 673.4 508.2Q673.7 507.6 673.7 505.1V484.9Q673.7 482.3 673.4 481.7Q673.0 481.0 672.3 480.6Q671.5 480.2 669.3 480.2V479.4H684.4Q689.9 479.4 692.1 480.3Q694.4 481.3 695.7 483.2Q697.0 485.1 697.0 487.2Q697.0 489.5 695.3 491.2Q693.7 493.0 689.5 494.0ZM681.0 493.4Q684.3 493.4 685.9 492.7Q687.5 491.9 688.3 490.6Q689.2 489.3 689.2 487.2Q689.2 485.1 688.3 483.8Q687.5 482.5 686.0 481.8Q684.4 481.1 681.0 481.1ZM681.0 495.2V505.2L681.0 506.3Q681.0 507.6 681.7 508.2Q682.3 508.8 683.6 508.8Q685.4 508.8 687.0 508.0Q688.6 507.2 689.4 505.6Q690.2 504.1 690.2 502.2Q690.2 500.0 689.2 498.3Q688.2 496.5 686.4 495.9Q684.6 495.2 681.0 495.2ZM729.7 509.7V510.5H713.2V509.7H714.2Q715.6 509.7 716.4 509.2Q717.1 508.9 717.4 508.1Q717.6 507.5 717.6 505.2V484.7Q717.6 482.3 717.4 481.7Q717.1 481.1 716.3 480.7Q715.6 480.2 714.2 480.2H713.2V479.4H729.7V480.2H728.7Q727.3 480.2 726.4 480.7Q725.8 481.0 725.5 481.8Q725.2 482.4 725.2 484.7V505.2Q725.2 507.6 725.5 508.2Q725.8 508.8 726.5 509.2Q727.3 509.7 728.7 509.7ZM773.0 499.6 771.8 510.5H743.8V509.7H744.8Q746.2 509.7 747.1 509.2Q747.7 508.9 748.0 508.1Q748.2 507.5 748.2 505.2V484.7Q748.2 482.3 748.0 481.7Q747.7 481.1 747.0 480.7Q746.2 480.2 744.8 480.2H743.8V479.4H760.6V480.2H759.3Q757.9 480.2 757.1 480.7Q756.4 481.0 756.1 481.8Q755.8 482.4 755.8 484.7V504.5Q755.8 506.9 756.1 507.6Q756.4 508.2 757.2 508.6Q757.8 508.8 760.0 508.8H762.7Q765.2 508.8 766.9 507.9Q768.5 507.0 769.8 505.1Q771.0 503.3 772.1 499.6ZM804.3 509.7V510.5H787.8V509.7H788.9Q790.2 509.7 791.1 509.2Q791.7 508.9 792.0 508.1Q792.3 507.5 792.3 505.2V484.7Q792.3 482.3 792.0 481.7Q791.7 481.1 791.0 480.7Q790.2 480.2 788.9 480.2H787.8V479.4H804.3V480.2H803.3Q801.9 480.2 801.1 480.7Q800.5 481.0 800.1 481.8Q799.8 482.4 799.8 484.7V505.2Q799.8 507.6 800.1 508.2Q800.4 508.8 801.2 509.2Q801.9 509.7 803.3 509.7ZM830.5 481.2V493.9H831.2Q834.2 493.9 835.5 492.0Q836.9 490.1 837.2 486.5H838.1V502.8H837.2Q837.0 500.1 836.1 498.4Q835.2 496.7 834.0 496.2Q832.8 495.6 830.5 495.6V504.3Q830.5 506.9 830.7 507.5Q831.0 508.1 831.6 508.4Q832.2 508.8 833.5 508.8H835.4Q839.8 508.8 842.5 506.8Q845.2 504.8 846.3 500.6H847.2L845.8 510.5H818.5V509.7H819.5Q820.9 509.7 821.7 509.2Q822.3 508.9 822.7 508.1Q822.9 507.5 822.9 505.2V484.7Q822.9 482.6 822.8 482.1Q822.6 481.3 822.0 480.9Q821.1 480.2 819.5 480.2H818.5V479.4H844.9V488.6H844.0Q843.4 485.2 842.1 483.8Q840.9 482.3 838.7 481.6Q837.4 481.2 833.8 481.2ZM874.1 496.3V505.1Q874.1 507.6 874.4 508.2Q874.8 508.9 875.6 509.3Q876.3 509.7 878.5 509.7V510.5H862.3V509.7Q864.5 509.7 865.3 509.3Q866.1 508.9 866.4 508.2Q866.7 507.6 866.7 505.1V484.9Q866.7 482.3 866.4 481.7Q866.1 481.0 865.3 480.6Q864.5 480.2 862.3 480.2V479.4H877.0Q882.8 479.4 885.4 480.2Q888.1 481.0 889.7 483.1Q891.4 485.2 891.4 488.0Q891.4 491.4 888.9 493.7Q887.3 495.1 884.4 495.8L892.0 506.3Q893.5 508.4 894.1 508.9Q895.1 509.6 896.3 509.7V510.5H886.4L876.2 496.3ZM874.1 481.1V494.7H875.5Q878.7 494.7 880.3 494.1Q881.9 493.5 882.8 492.0Q883.8 490.5 883.8 488.0Q883.8 484.5 882.1 482.8Q880.4 481.1 876.6 481.1ZM930.4 478.7 930.7 489.1H929.7Q929.1 485.2 926.4 482.8Q923.8 480.4 920.7 480.4Q918.3 480.4 916.9 481.7Q915.6 482.9 915.6 484.5Q915.6 485.6 916.0 486.4Q916.7 487.5 918.2 488.5Q919.3 489.3 923.3 491.2Q928.8 493.9 930.7 496.3Q932.7 498.7 932.7 501.7Q932.7 505.6 929.6 508.4Q926.5 511.3 921.7 511.3Q920.2 511.3 918.9 511.0Q917.6 510.7 915.6 509.8Q914.5 509.4 913.7 509.4Q913.1 509.4 912.5 509.8Q911.8 510.3 911.4 511.2H910.5V499.5H911.4Q912.4 504.4 915.3 507.0Q918.2 509.6 921.6 509.6Q924.2 509.6 925.8 508.2Q927.3 506.8 927.3 505.0Q927.3 503.9 926.7 502.9Q926.1 501.8 924.9 500.9Q923.7 500.0 920.6 498.5Q916.3 496.4 914.4 494.9Q912.5 493.4 911.5 491.6Q910.5 489.8 910.5 487.6Q910.5 483.9 913.3 481.3Q916.1 478.7 920.3 478.7Q921.8 478.7 923.3 479.1Q924.4 479.3 925.9 480.1Q927.5 480.8 928.1 480.8Q928.7 480.8 929.1 480.5Q929.4 480.1 929.7 478.7Z" />
+        <line class="lm lm--line" x1="104.5" y1="525.3" x2="796.0" y2="525.3" />
+        <text class="lm-sub" x="467" y="550" text-anchor="middle">GESTION - LOCATION - VENTE - EXPERTISE - SUIVIE</text>
+      </svg>
+    </div>
+    <p class="loader__place">Port-Gentil · Île Mandji · Gabon</p>
+    <p class="loader__count"><span class="loader__num">0</span><sup>%</sup></p>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ NAV CAPSULE ============ -->
+  <header class="nav" data-nav>
+    <div class="nav__bar">
+      <a href="#accueil" class="nav__brand" data-scroll aria-label="MLC Services Immobiliers, Accueil">
+        <img src="assets/logo/Asset 4@300x-8.png" alt="MLC Services Immobiliers" class="nav__logo nav__logo--dark" />
+        <img src="assets/logo/Asset 5@300x-8.png" alt="MLC Services Immobiliers" class="nav__logo nav__logo--light" />
+      </a>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <span class="nav__pill" aria-hidden="true"></span>
+        <a href="#collection" data-scroll data-spy="collection">Collection</a>
+        <a href="#annonces" data-scroll data-spy="annonces">Recherche</a>
+        <a href="#services" data-scroll data-spy="services">Services</a>
+        <a href="#port-gentil" data-scroll data-spy="port-gentil">Port-Gentil</a>
+      </nav>
+      <div class="nav__right">
+        <a href="#annonces" class="nav__search" data-scroll aria-label="Rechercher un bien">
+          <svg width="18" height="18"><use href="#i-search" /></svg>
+        </a>
+        <button class="nav__fav" data-open-shortlist aria-label="Ouvrir mon carnet de visite">
+          <svg width="18" height="18"><use href="#i-heart" /></svg>
+          <span class="nav__fav-count" data-fav-count>0</span>
+        </button>
+        <a href="#contact" class="nav__cta" data-scroll>Conciergerie</a>
+        <button class="nav__menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MENU PLEIN ÉCRAN ============ -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <div class="menu__bg"></div>
+    <div class="menu__inner">
+      <ol class="menu__links">
+        <li><a href="#accueil" data-scroll data-img="hero-port-gentil.jpg"><i>01</i><span>Accueil</span></a></li>
+        <li><a href="#collection" data-scroll data-img="gabon-villa-arches.jpg"><i>02</i><span>La Collection</span></a></li>
+        <li><a href="#annonces" data-scroll data-img="duplex-quartier-chic.jpg"><i>03</i><span>Boussole &amp; Biens</span></a></li>
+        <li><a href="#services" data-scroll data-img="pog-villa-sogara.jpg"><i>04</i><span>Nos Métiers</span></a></li>
+        <li><a href="#port-gentil" data-scroll data-img="pog-littoral-sunset.jpg"><i>05</i><span>Port-Gentil</span></a></li>
+        <li><a href="#contact" data-scroll data-img="gabon-villa-atlantique.jpg"><i>06</i><span>Conciergerie</span></a></li>
+      </ol>
+      <aside class="menu__side">
+        <div class="menu__visual"><img src="assets/img/m/hero-port-gentil.jpg?v=5.0" alt="" /></div>
+        <div class="menu__info">
+          <p class="eyebrow">Port-Gentil · <b data-clock>--:--</b></p>
+          <a href="tel:+241077431669">+241 077 43 16 69</a>
+          <a href="tel:+241065410314">+241 065 41 03 14</a>
+          <a href="https://www.facebook.com/p/MLC-services-immobiliers-100070032847761/" target="_blank" rel="noopener">Facebook officiel ↗</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ DOCK MOBILE ============ -->
+  <nav class="dock" aria-label="Actions rapides">
+    <a href="#annonces" data-scroll class="dock__btn"><svg width="18" height="18"><use href="#i-compass" /></svg><span>Explorer</span></a>
+    <button class="dock__btn dock__btn--fav" data-open-shortlist type="button">
+      <svg width="18" height="18"><use href="#i-heart" /></svg>
+      <span>Sélection <b class="dock__badge" data-fav-count>0</b></span>
+    </button>
+    <a href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20souhaite%20%C3%A9changer%20au%20sujet%20d%27un%20bien%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener" class="dock__btn dock__btn--wa"><svg width="18" height="18"><use href="#i-wa" /></svg><span>WhatsApp</span></a>
+  </nav>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="accueil">
+      <div class="hero__sides" aria-hidden="true"><span>Mbolo</span><span>chez vous</span></div>
+      <div class="hero__media">
+        <div class="hero__reveal">
+          <div class="hero__zoom">
+            <img class="hero__img" src="assets/img/hero-port-gentil.jpg?v=5.0" alt="L'arche monumentale d'entrée de Port-Gentil, Gabon" fetchpriority="high" />
+          </div>
+          <div class="hero__shade"></div>
+        </div>
+      </div>
+
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="hl"><span class="hl__in hero__pre">Louer, acheter, confier</span></span>
+          <span class="hl hl--big"><span class="hl__in"><span class="hero__w1">Port</span><span class="hero__w2">-Gentil</span></span></span>
+        </h1>
+        <div class="hero__foot">
+          <p class="hero__lead">Villas, appartements et terrains titrés sur l'île Mandji. Nous vérifions chaque dossier foncier, organisons les visites selon votre agenda et gérons votre bien, même si vous vivez loin du Gabon.</p>
+          <div class="hero__ctas">
+            <a href="#annonces" class="btn btn--bronze" data-scroll><span>Voir les biens disponibles</span><svg class="btn__ic" width="16" height="16"><use href="#i-arrow" /></svg></a>
+            <a href="https://wa.me/241077431669" target="_blank" rel="noopener" class="hero__textlink">Écrire sur WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__meta">
+        <span>0°43′S · 8°47′E</span>
+        <span class="hero__scroll"><i></i>Défiler</span>
+        <span class="hero__credit">© Universcreatif</span>
+      </div>
+    </section>
+
+    <!-- ============ MANIFESTE ============ -->
+    <section class="manifesto">
+      <div class="container manifesto__grid">
+        <aside class="manifesto__aside">
+          <p class="eyebrow" data-reveal="fade">Manifeste</p>
+          <svg class="kota" viewBox="0 0 200 330" fill="none" aria-hidden="true">
+            <path d="M30 70 C60 5, 140 5, 170 70 C140 45, 60 45, 30 70 Z" /><ellipse cx="100" cy="135" rx="58" ry="72" />
+            <path d="M42 120 C20 130, 18 175, 46 190" /><path d="M158 120 C180 130, 182 175, 154 190" /><path d="M60 100 L140 100" />
+            <circle cx="78" cy="125" r="9" /><circle cx="122" cy="125" r="9" /><path d="M100 112 L100 165 M88 172 L112 172" />
+            <path d="M92 207 L92 235 M108 207 L108 235" /><path d="M100 235 L155 280 L100 325 L45 280 Z" /><path d="M100 255 L130 280 L100 305 L70 280 Z" />
+          </svg>
+          <p class="manifesto__cap">Reliquaire Kota, gardien du foyer</p>
+        </aside>
+        <div>
+          <p class="manifesto__text" data-manifesto><em>Mbolo.</em> Sur cette île battue par l'<em>Atlantique</em> et veillée par le fleuve-roi <em>Ogooué</em>, une maison n'est jamais qu'un assemblage de murs : c'est un abri en bois d'<em>okoumé</em>, une véranda où l'on accueille, un patrimoine qui traverse les générations. MLC Services Immobiliers unit rigueur notariale et hospitalité gabonaise, pour ceux qui vivent ici et pour la diaspora.</p>
+        </div>
+      </div>
+      <div class="crenel" aria-hidden="true">
+        <div class="crenel__blocks" data-crenel></div>
+        <div class="crenel__beam">
+          <div class="crenel__track">
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+            <span>Bienvenue à Port-Gentil</span><i class="sep" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__inner">
+        <span>Gestion</span><i class="sep" aria-hidden="true"></i><span>Location</span><i class="sep" aria-hidden="true"></i><span>Vente</span><i class="sep" aria-hidden="true"></i><span>Expertise</span><i class="sep" aria-hidden="true"></i><span>Suivi</span><i class="sep" aria-hidden="true"></i>
+        <span>Gestion</span><i class="sep" aria-hidden="true"></i><span>Location</span><i class="sep" aria-hidden="true"></i><span>Vente</span><i class="sep" aria-hidden="true"></i><span>Expertise</span><i class="sep" aria-hidden="true"></i><span>Suivi</span><i class="sep" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <!-- ============ COLLECTION ============ -->
+    <section class="collection" id="collection">
+      <div class="collection__pin">
+        <div class="collection__head container">
+          <div>
+            <p class="eyebrow" data-reveal="fade">La Collection Privée</p>
+            <h2 class="h2" data-reveal="words">Les biens<br /><em>du moment.</em></h2>
+          </div>
+          <p class="collection__lead" data-reveal="fade">Villas de la SBOM, résidences du Quartier Chic, parcelles en bord de mer : des biens que nous avons visités et dont nous avons vérifié les papiers.</p>
+        </div>
+        <div class="collection__track" data-ctrack><!-- cartes injectées --></div>
+        <div class="collection__ui container">
+          <div class="collection__dots-wrap">
+            <div class="collection__dots" data-cdots></div>
+            <span class="collection__swipe">Glisser pour parcourir →</span>
+          </div>
+          <div class="collection__progress"><span></span></div>
+          <a href="#annonces" class="link-arrow" data-scroll>Ouvrir l'Atelier de recherche <svg width="16" height="16"><use href="#i-arrow" /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ATELIER DE RECHERCHE INNOVANT « BOUSSOLE MANDJI » ============ -->
+    <section class="listings" id="annonces" data-theme="light">
+      <div class="container">
+        <div class="listings__head">
+          <div>
+            <p class="eyebrow eyebrow--dark" data-reveal="fade">Boussole Mandji · Recherche sur-mesure</p>
+            <h2 class="h2 h2--dark" data-reveal="words">Cherchez <em>à votre façon</em>.</h2>
+          </div>
+          <p class="listings__lead" data-reveal="fade">Explorez notre catalogue selon votre propre façon de chercher : complétez la phrase sur-mesure, touchez un quartier sur la carte de Port-Gentil ou choisissez votre style de vie.</p>
+        </div>
+
+        <!-- ATELIER DE RECHERCHE -->
+        <div class="finder" data-finder>
+          <div class="finder__modes" role="tablist" aria-label="Mode d'exploration des biens">
+            <button type="button" class="fmode is-active" data-mode="phrase" role="tab" aria-selected="true">
+              <span class="fmode__num">01</span><span>Phrase sur-mesure</span>
+            </button>
+            <button type="button" class="fmode" data-mode="map" role="tab" aria-selected="false">
+              <span class="fmode__num">02</span><span>Carte de Port-Gentil</span>
+            </button>
+            <button type="button" class="fmode" data-mode="vibes" role="tab" aria-selected="false">
+              <span class="fmode__num">03</span><span>Styles de vie</span>
+            </button>
+          </div>
+
+          <!-- MODE 1 : PHRASE NARRATIVE INTERACTIVE -->
+          <div class="finder__panel is-active" data-panel="phrase">
+            <p class="phrase" aria-label="Recherche interactive par phrase">
+              Je souhaite
+              <span class="ptoken-wrap">
+                <button type="button" class="ptoken" data-token="type" aria-expanded="false">
+                  <span data-token-label="type">louer ou acheter</span><svg width="14" height="14"><use href="#i-chevron" /></svg>
+                </button>
+              </span>
+              un bien
+              <span class="ptoken-wrap">
+                <button type="button" class="ptoken" data-token="category" aria-expanded="false">
+                  <span data-token-label="category">de tout type</span><svg width="14" height="14"><use href="#i-chevron" /></svg>
+                </button>
+              </span>
+              du côté de
+              <span class="ptoken-wrap">
+                <button type="button" class="ptoken" data-token="zone" aria-expanded="false">
+                  <span data-token-label="zone">toute l'île Mandji</span><svg width="14" height="14"><use href="#i-chevron" /></svg>
+                </button>
+              </span>
+              , avec
+              <span class="ptoken-wrap">
+                <button type="button" class="ptoken" data-token="rooms" aria-expanded="false">
+                  <span data-token-label="rooms">n'importe quelle capacité</span><svg width="14" height="14"><use href="#i-chevron" /></svg>
+                </button>
+              </span>
+              .
+            </p>
+            <div class="ptoken__tray" data-token-tray hidden></div>
+          </div>
+
+          <!-- MODE 2 : VRAIE CARTE INTERACTIVE LEAFLET DE PORT-GENTIL -->
+          <div class="finder__panel" data-panel="map" hidden>
+            <div class="mandji-map">
+              <div class="mandji-map__canvas">
+                <div class="mandji-leaflet" data-map role="region" aria-label="Carte de Port-Gentil et de l'île Mandji"></div>
+              </div>
+              <div class="mandji-map__aside">
+                <div class="mzone__pills" data-map-pills></div>
+                <div class="mzone__card" data-zone-card>
+                  <p class="eyebrow eyebrow--dark">Secteur sélectionné</p>
+                  <h3 class="mzone__name">Toute l'île Mandji</h3>
+                  <p class="mzone__sub">7 pôles résidentiels &amp; fonciers à Port-Gentil</p>
+                  <p class="mzone__desc">Touchez un point sur la carte ou un quartier ci-dessus pour explorer son ambiance, sa fourchette de prix et ses biens disponibles.</p>
+                  <div class="mzone__foot">
+                    <span class="mzone__hint">Du Cap Lopez à Ntchengué</span>
+                    <button type="button" class="mzone__clear" data-reset-zone hidden>Voir toute l'île</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE 3 : STYLES DE VIE (BOUSSOLE D'INTENTION) -->
+          <div class="finder__panel" data-panel="vibes" hidden>
+            <div class="vibes">
+              <button type="button" class="vibe-card" data-vibe="expat">
+                <span class="vibe-card__kicker">01 · Missions &amp; Cadres</span>
+                <strong>Expatrié &amp; Clés en main</strong>
+                <p>Secteurs sécurisés (SBOM, Chic, Centre), groupe électrogène, meublé prêt à habiter.</p>
+              </button>
+              <button type="button" class="vibe-card" data-vibe="ocean">
+                <span class="vibe-card__kicker">02 · Bord de Mer &amp; Cap</span>
+                <strong>L'Appel de l'Océan</strong>
+                <p>Villas ouvertes sur l'Atlantique, brise marine, piscine et parcelles pieds dans l'eau.</p>
+              </button>
+              <button type="button" class="vibe-card" data-vibe="famille">
+                <span class="vibe-card__kicker">03 · Sérénité &amp; Espace</span>
+                <strong>Vie de Famille</strong>
+                <p>3 à 5 chambres, cours pavées, vérandas ombragées et proximité des écoles.</p>
+              </button>
+              <button type="button" class="vibe-card" data-vibe="invest">
+                <span class="vibe-card__kicker">04 · Diaspora &amp; Foncier</span>
+                <strong>Investir &amp; Bâtir</strong>
+                <p>Biens titrés avec acte notarié, terrains constructibles et forte rentabilité locative.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- CRITÈRES PORT-GENTIL & BUDGET (pliable sur mobile) -->
+          <div class="finder__extras-wrap">
+            <button type="button" class="finder__extras-toggle" data-toggle-extras aria-expanded="false">
+              <span>Critères Port-Gentil &amp; Budget <em data-extras-count></em></span>
+              <svg width="14" height="14"><use href="#i-chevron" /></svg>
+            </button>
+            <div class="finder__extras" data-extras>
+              <div class="finder__amenities" role="group" aria-label="Équipements essentiels à Port-Gentil">
+                <button type="button" class="achip" data-amenity="piscine">Piscine</button>
+                <button type="button" class="achip" data-amenity="groupe">Groupe électrogène</button>
+                <button type="button" class="achip" data-amenity="titre">Titre foncier</button>
+                <button type="button" class="achip" data-amenity="mer">Vue océan</button>
+                <button type="button" class="achip" data-amenity="meuble">Meublé</button>
+                <button type="button" class="achip" data-amenity="securite">Sécurité 24/7</button>
+                <button type="button" class="achip" data-amenity="forage">Forage / Surpresseur</button>
+              </div>
+              <div class="finder__budget">
+                <div class="finder__budget-head">
+                  <label for="budget-range">Budget maximum</label>
+                  <b data-budget-val>Libre</b>
+                </div>
+                <input id="budget-range" type="range" min="0" max="100" value="100" step="5" data-budget-slider />
+              </div>
+            </div>
+          </div>
+
+          <!-- BARRE DE STATUT EN DIRECT -->
+          <div class="finder__status">
+            <div class="finder__summary">
+              <strong class="finder__count" data-result-count>9 adresses</strong>
+              <span class="finder__sub">triées par affinité</span>
+              <div class="finder__active-tags" data-active-tags></div>
+            </div>
+            <div class="finder__actions">
+              <button type="button" class="finder__reset" data-reset-all hidden>Réinitialiser</button>
+              <a href="https://wa.me/241077431669" target="_blank" rel="noopener" class="finder__wa" data-criteria-wa>
+                <svg width="18" height="18"><use href="#i-wa" /></svg><span>Recevoir les offres correspondantes</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- BANDEAU FALLBACK SI 0 RÉSULTAT STRICT -->
+        <div class="finder__fallback" data-fallback hidden>
+          <div>
+            <strong>Aucune adresse ne réunit strictement tous ces critères à l'instant T</strong>
+            <p>Voici nos propriétés les plus proches de votre recherche, ou transmettez-nous vos critères en 1 clic pour accéder à notre portefeuille confidentiel hors-ligne.</p>
+          </div>
+          <a href="https://wa.me/241077431669" target="_blank" rel="noopener" class="btn btn--forest" data-criteria-wa-fallback>
+            <span>Activer une alerte WhatsApp</span><svg class="btn__ic" width="16" height="16"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+
+        <!-- GRILLE DES BIENS -->
+        <div class="grid" data-grid><!-- cartes injectées --></div>
+
+        <div class="listings__cta" data-reveal="fade">
+          <div>
+            <p class="listings__cta-title">Certains biens restent confidentiels.</p>
+            <span class="listings__cta-sub">Villas de direction ou parcelles en bord de mer proposées hors-marché sur simple message.</span>
+          </div>
+          <a href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20souhaite%20acc%C3%A9der%20aux%20biens%20confidentiels%20(hors-march%C3%A9)%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener" class="btn btn--forest">
+            <span>Demander le catalogue privé</span><svg class="btn__ic" width="16" height="16"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="services" id="services">
+      <div class="pattern" aria-hidden="true"></div>
+      <div class="container">
+        <div class="services__head">
+          <h2 class="h2" data-reveal="words">Cinq métiers,<br /><em>un seul interlocuteur.</em></h2>
+        </div>
+        <ul class="srv">
+          <li class="srv__item" data-img="pog-villa-sogara.jpg">
+            <button class="srv__head" aria-expanded="false"><span class="srv__num">01</span><span class="srv__title">Gestion</span><span class="srv__ic"><svg width="18" height="18"><use href="#i-plus" /></svg></span></button>
+            <div class="srv__panel"><div class="srv__panel-in"><img src="assets/img/m/pog-villa-sogara.jpg?v=5.0" alt="Villa sous gestion à Port-Gentil" loading="lazy" /><p>Gestion locative intégrale pour propriétaires sur place ou à l'étranger : sélection rigoureuse des locataires, encaissement des loyers, maintenance groupe/climatisation et comptes rendus détaillés chaque mois.</p><a class="srv__wa" href="https://wa.me/241077431669?text=Mbolo%20MLC%2C%20je%20souhaite%20vous%20confier%20la%20gestion%20d%27un%20bien%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">Confier mon bien via WhatsApp →</a></div></div>
+          </li>
+          <li class="srv__item" data-img="pog-residence-balcons.jpg">
+            <button class="srv__head" aria-expanded="false"><span class="srv__num">02</span><span class="srv__title">Location</span><span class="srv__ic"><svg width="18" height="18"><use href="#i-plus" /></svg></span></button>
+            <div class="srv__panel"><div class="srv__panel-in"><img src="assets/img/m/pog-residence-balcons.jpg?v=5.0" alt="Résidence à louer à Port-Gentil" loading="lazy" /><p>Studios équipés pour rotations pétrolières, appartements ventilés ou villas avec piscine pour familles et directions générales : visite ciblée dès votre arrivée à l'aéroport de Port-Gentil.</p><a class="srv__wa" href="https://wa.me/241077431669?text=Mbolo%20MLC%2C%20je%20recherche%20une%20location%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">Trouver une location →</a></div></div>
+          </li>
+          <li class="srv__item" data-img="gabon-villa-arches.jpg">
+            <button class="srv__head" aria-expanded="false"><span class="srv__num">03</span><span class="srv__title">Vente</span><span class="srv__ic"><svg width="18" height="18"><use href="#i-plus" /></svg></span></button>
+            <div class="srv__panel"><div class="srv__panel-in"><img src="assets/img/m/gabon-villa-arches.jpg?v=5.0" alt="Villa de prestige à vendre au Gabon" loading="lazy" /><p>Acquisitions et cessions en toute transparence : évaluation réelle au marché de l'île Mandji, constitution du dossier technique et accompagnement chez le notaire jusqu'à la remise des clés.</p><a class="srv__wa" href="https://wa.me/241077431669?text=Mbolo%20MLC%2C%20je%20souhaite%20acheter%20ou%20vendre%20un%20bien%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">Échanger sur un achat ou une vente →</a></div></div>
+          </li>
+          <li class="srv__item" data-img="pog-terrain-littoral.jpg">
+            <button class="srv__head" aria-expanded="false"><span class="srv__num">04</span><span class="srv__title">Expertise</span><span class="srv__ic"><svg width="18" height="18"><use href="#i-plus" /></svg></span></button>
+            <div class="srv__panel"><div class="srv__panel-in"><img src="assets/img/m/pog-terrain-littoral.jpg?v=5.0" alt="Parcelle titrée sur le littoral de Port-Gentil" loading="lazy" /><p>Vérification foncière (titre foncier, décret provisoire, bornage ANUTTC), estimation vénale ou locative et conseil patrimonial adapté aux réalités du littoral et des zones en développement.</p><a class="srv__wa" href="https://wa.me/241077431669?text=Mbolo%20MLC%2C%20j%27ai%20besoin%20d%27une%20expertise%20ou%20estimation%20fonci%C3%A8re." target="_blank" rel="noopener">Demander une expertise →</a></div></div>
+          </li>
+          <li class="srv__item" data-img="pog-maison-corail.jpg">
+            <button class="srv__head" aria-expanded="false"><span class="srv__num">05</span><span class="srv__title">Suivi</span><span class="srv__ic"><svg width="18" height="18"><use href="#i-plus" /></svg></span></button>
+            <div class="srv__panel"><div class="srv__panel-in"><img src="assets/img/m/pog-maison-corail.jpg?v=5.0" alt="Suivi de travaux et chantiers à Port-Gentil" loading="lazy" /><p>Vos yeux sur place à Port-Gentil : coordination d'artisans, suivi de rénovation, mise en conformité administrative et visites filmées hebdomadaires pour les investisseurs à distance.</p><a class="srv__wa" href="https://wa.me/241077431669?text=Mbolo%20MLC%2C%20je%20souhaite%20un%20suivi%20de%20travaux%20ou%20d%C3%A9marches%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">Planifier un suivi sur place →</a></div></div>
+          </li>
+        </ul>
+      </div>
+      <div class="float-img" aria-hidden="true"><div class="float-img__in"></div></div>
+    </section>
+
+    <!-- ============ PORT-GENTIL : SÉQUENCE IMMERSIVE ÉPINGLÉE ============ -->
+    <section class="chapters" id="port-gentil" data-chapters>
+      <div class="chapters__stage">
+        <article class="ch" style="--i:0">
+          <img class="ch__img" src="assets/img/hero-port-gentil.jpg?v=5.0" alt="Arche monumentale d'entrée de Port-Gentil" />
+          <div class="ch__shade"></div>
+          <div class="ch__body">
+            <span class="ch__num">I</span>
+            <h3 class="ch__title">La Porte</h3>
+            <p class="ch__text">Sur la route de l'aéroport, les créneaux vert, jaune et bleu de l'arche monumentale saluent chaque voyageur. « Bienvenue à Port-Gentil » : ici, on arrive par les airs ou par la mer, et chaque clé remise marque un nouveau chapitre.</p>
+            <span class="ch__tag">L'arche · Route de l'aéroport</span>
+          </div>
+        </article>
+        <article class="ch" style="--i:1">
+          <img class="ch__img" src="assets/img/pog-littoral-sunset.jpg?v=5.0" alt="Coucher de soleil sur le front de mer de Port-Gentil" />
+          <div class="ch__shade"></div>
+          <div class="ch__body">
+            <span class="ch__num">II</span>
+            <h3 class="ch__title">L'Océan</h3>
+            <p class="ch__text">Du Bord de mer jusqu'à la pointe sauvage du Cap Lopez, l'Atlantique rythme les fins d'après-midi sous les palmiers. Brise salée, couchers de soleil cuivrés et adresses côtières d'exception.</p>
+            <span class="ch__tag">Bord de Mer · Cap Lopez</span>
+          </div>
+        </article>
+        <article class="ch" style="--i:2">
+          <img class="ch__img" src="assets/img/ogooue-delta.jpg?v=5.0" alt="Delta du fleuve Ogooué" />
+          <div class="ch__shade"></div>
+          <div class="ch__body">
+            <span class="ch__num">III</span>
+            <h3 class="ch__title">Le Delta</h3>
+            <p class="ch__text">Là où l'Ogooué rejoint le golfe de Guinée, l'île Mandji conjugue nature puissante et vitalité économique. Des lagunes de Ntchengué aux bassins portuaires, une ville singulière façonnée par les eaux.</p>
+            <span class="ch__tag">Ogooué · Ntchengué · Lagunes</span>
+          </div>
+        </article>
+        <article class="ch" style="--i:3">
+          <img class="ch__img" src="assets/img/pog-maison-veranda.jpg?v=5.0" alt="Maison port-gentillaise à véranda et colonnes blanches" />
+          <div class="ch__shade"></div>
+          <div class="ch__body">
+            <span class="ch__num">IV</span>
+            <h3 class="ch__title">L'Héritage</h3>
+            <p class="ch__text">Vérandas à arcades, cours pavées, persiennes ouvertes sur la brise : la maison port-gentillaise est faite pour recevoir. Nous la restaurons, la louons et la transmettons avec le même soin.</p>
+            <span class="ch__tag">Architecture port-gentillaise</span>
+          </div>
+        </article>
+
+        <div class="chapters__intro">
+          <p class="chapters__kicker">Port-Gentil, île Mandji</p>
+          <h2 class="chapters__heading">Quatre visages d'une<br /><em>terre d'horizons.</em></h2>
+        </div>
+
+        <ol class="chapters__rail" aria-label="Chapitres de Port-Gentil">
+          <li class="is-active" data-ch-jump="0" tabindex="0" role="button"><b>01</b><span>La Porte</span></li>
+          <li data-ch-jump="1" tabindex="0" role="button"><b>02</b><span>L'Océan</span></li>
+          <li data-ch-jump="2" tabindex="0" role="button"><b>03</b><span>Le Delta</span></li>
+          <li data-ch-jump="3" tabindex="0" role="button"><b>04</b><span>L'Héritage</span></li>
+        </ol>
+
+        <p class="chapters__count"><b data-ch-index>01</b> / 04</p>
+      </div>
+    </section>
+
+    <!-- ============ QUARTIERS (CLIQUABLES VERS LA RECHERCHE) ============ -->
+    <section class="districts" aria-label="Quartiers couverts à Port-Gentil">
+      <div class="container districts__head">
+        <p class="eyebrow" data-reveal="fade">Nos secteurs sur l'île Mandji · Touchez un quartier pour explorer ses biens</p>
+      </div>
+      <div class="marquee" data-dir="1"><div class="marquee__in"><button type="button" class="mjump" data-jump-zone="bord-de-mer">Bord de Mer</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="quartier-chic">Quartier Chic</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="sbom-sogara">La SBOM</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="centre-balise">La Balise</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="ntchengue">Ntchengué</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="centre-balise">Centre-ville</button><i class="sep" aria-hidden="true"></i></div></div>
+      <div class="marquee marquee--outline" data-dir="-1"><div class="marquee__in"><button type="button" class="mjump" data-jump-zone="cap-lopez">Cap Lopez</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="sbom-sogara">Sogara</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="centre-balise">Salsa</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="aviation">Bac Aviation</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="aviation">Zone Bilingue</button><i class="sep" aria-hidden="true"></i><button type="button" class="mjump" data-jump-zone="bord-de-mer">Littoral</button><i class="sep" aria-hidden="true"></i></div></div>
+    </section>
+
+    <!-- ============ FILM ============ -->
+    <section class="film">
+      <div class="film__frame">
+        <img class="film__poster" src="assets/img/gabon-terrasse-vue-mer.jpg?v=5.0" alt="Terrasse couverte avec vue sur l'océan Atlantique au Gabon" loading="lazy" />
+        <video class="film__video" muted loop playsinline preload="none"><source data-src="assets/video/mlc.mp4" type="video/mp4" /></video>
+        <div class="film__shade"></div>
+        <div class="film__content">
+          <p class="eyebrow">L'art de recevoir à Port-Gentil</p>
+          <h2 class="film__title" data-reveal="words">Recevoir chez soi,<br />face à l'<em>Atlantique</em>.</h2>
+          <button class="film__sound" hidden>Activer le son</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ÉDITORIAL (SANS FORMULAIRE, SANS BULLES) ============ -->
+    <section class="contact" id="contact">
+      <div class="container contact__grid">
+        <div class="contact__left">
+          <h2 class="h2 contact__title" data-reveal="words">Un projet à Port-Gentil ?<br /><em>Parlons-en de vive voix.</em></h2>
+          <p class="contact__lead" data-reveal="fade">Pas de formulaire : appelez l'agence ou écrivez-nous sur WhatsApp. Un conseiller vous répond et organise la visite.</p>
+          <ul class="contact__lines">
+            <li class="contact__line">
+              <span class="contact__label">WhatsApp</span>
+              <a class="contact__val" href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20souhaite%20%C3%A9changer%20avec%20un%20conseiller%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">+241 077 43 16 69</a>
+            </li>
+            <li class="contact__line">
+              <span class="contact__label">Agence</span>
+              <a class="contact__val" href="tel:+241065410314">+241 065 41 03 14</a>
+            </li>
+            <li class="contact__line">
+              <span class="contact__label">Facebook</span>
+              <a class="contact__val" href="https://www.facebook.com/p/MLC-services-immobiliers-100070032847761/" target="_blank" rel="noopener">MLC Services Immobiliers</a>
+            </li>
+            <li class="contact__line">
+              <span class="contact__label">Heure locale</span>
+              <span class="contact__val contact__val--time"><b data-clock>--:--</b> <em data-availability>Conseillers joignables 7j/7</em></span>
+            </li>
+          </ul>
+        </div>
+
+        <aside class="contact__right">
+          <div class="contact__photo">
+            <img src="assets/img/m/gabon-salon-arches.jpg?v=5.0" alt="Salon lumineux à arcades, MLC Services Immobiliers" loading="lazy" />
+          </div>
+          <h3 class="contact__sub">Votre besoin</h3>
+          <div class="concierge-card__list">
+            <a class="cintent" href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20cherche%20un%20logement%20%C3%A0%20louer%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">
+              <span><b>Je cherche à louer</b><small>Villa, duplex ou studio prêt à vivre</small></span>
+              <svg width="18" height="18"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="cintent" href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20souhaite%20acheter%20un%20bien%20ou%20un%20terrain%20titr%C3%A9%20%C3%A0%20Port-Gentil." target="_blank" rel="noopener">
+              <span><b>Je veux acheter ou investir</b><small>Villas &amp; parcelles titrées vérifiées</small></span>
+              <svg width="18" height="18"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="cintent" href="https://wa.me/241077431669?text=Mbolo%20MLC%20Services%20Immobiliers%2C%20je%20souhaite%20vous%20confier%20la%20gestion%20ou%20la%20vente%20d%27un%20bien." target="_blank" rel="noopener">
+              <span><b>Je confie ou vends mon bien</b><small>Gestion locative, expertise &amp; suivi diaspora</small></span>
+              <svg width="18" height="18"><use href="#i-arrow" /></svg>
+            </a>
+          </div>
+          <button type="button" class="concierge-card__shortlist-btn" data-open-shortlist hidden>
+            <span>Voir ma sélection (<b data-fav-count>0</b>) et demander une tournée de visites</span>
+            <svg width="18" height="18"><use href="#i-arrow" /></svg>
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="crenel crenel--footer" aria-hidden="true"><div class="crenel__blocks" data-crenel></div></div>
+    <div class="container footer__top">
+      <nav class="footer__links" aria-label="Pied de page">
+        <a href="#collection" data-scroll>Collection</a><a href="#annonces" data-scroll>Boussole</a><a href="#services" data-scroll>Services</a><a href="#port-gentil" data-scroll>Port-Gentil</a><a href="#contact" data-scroll>Conciergerie</a>
+      </nav>
+      <a href="#accueil" class="footer__up" data-scroll aria-label="Retour en haut"><svg width="18" height="18" style="transform:rotate(-90deg)"><use href="#i-arrow" /></svg></a>
+    </div>
+    <div class="footer__giant" aria-hidden="true"><span>M.L.C</span></div>
+    <div class="container footer__bottom">
+      <span>© <span data-year>2026</span> MLC Services Immobiliers · Port-Gentil, Île Mandji, Gabon</span>
+      <span>Gestion · Location · Vente · Expertise · Suivi <span class="flag"><i></i><i></i><i></i></span></span>
+    </div>
+  </footer>
+
+  <!-- ============ TIROIR CARNET DE VISITE & COMPARATEUR ============ -->
+  <div class="shortlist" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Mon Carnet de Visite">
+    <div class="shortlist__scrim" data-close-shortlist></div>
+    <aside class="shortlist__panel">
+      <div class="shortlist__head">
+        <div>
+          <p class="eyebrow eyebrow--dark">Carnet de Visite</p>
+          <h3>Votre sélection (<span data-fav-count>0</span>)</h3>
+        </div>
+        <button type="button" class="shortlist__close" data-close-shortlist aria-label="Fermer le carnet">✕</button>
+      </div>
+      <div class="shortlist__body" data-shortlist-body data-lenis-prevent>
+        <!-- contenu dynamique -->
+      </div>
+      <div class="shortlist__foot" data-shortlist-foot hidden>
+        <button type="button" class="shortlist__clear" data-clear-shortlist>Vider</button>
+        <a href="#" target="_blank" rel="noopener" class="btn btn--bronze" data-shortlist-wa>
+          <span>Organiser la tournée WhatsApp</span><svg class="btn__ic" width="16" height="16"><use href="#i-arrow" /></svg>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ MODALE ANNONCE ============ -->
+  <div class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Détail de l'annonce">
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__sheet">
+      <span class="modal__handle" aria-hidden="true"></span>
+      <button class="modal__close" aria-label="Fermer" data-close>✕</button>
+      <div class="modal__body" data-lenis-prevent>
+        <div class="modal__gallery">
+          <div class="modal__slides-wrap">
+            <div class="modal__slides" data-slides></div>
+            <span class="modal__counter" data-slide-counter>1 / 1</span>
+          </div>
+          <div class="modal__thumbs" data-thumbs></div>
+        </div>
+        <div class="modal__info">
+          <div class="modal__head-row">
+            <div>
+              <p class="eyebrow eyebrow--dark modal__loc"></p>
+              <h3 class="modal__title"></h3>
+            </div>
+            <button type="button" class="modal__fav-btn" data-modal-fav aria-label="Ajouter à mon carnet de visite">
+              <svg width="18" height="18"><use href="#i-heart" /></svg>
+            </button>
+          </div>
+          <p class="modal__price"></p>
+          <p class="modal__highlight" data-modal-highlight></p>
+          <ul class="modal__specs"></ul>
+          <p class="modal__desc"></p>
+          <ul class="modal__tags"></ul>
+          <div class="modal__ctas">
+            <a class="btn btn--bronze" target="_blank" rel="noopener" data-wa><span>Visiter via WhatsApp</span><svg class="btn__ic" width="16" height="16"><use href="#i-arrow" /></svg></a>
+            <a class="btn btn--forest" href="tel:+241077431669"><span>Appeler l'agence</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/data.js?v=5.0"></script>
+  <script src="js/main.js?v=5.0"></script>
+</body>
+</html>
