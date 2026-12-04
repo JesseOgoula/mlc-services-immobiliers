@@ -1,15 +1,14 @@
 /* ==========================================================================
-   MLC Services Immobiliers — Port-Gentil, Île Mandji (Gabon)
-   Moteur interactif & animations v4 « Boussole Mandji & Conciergerie Privée »
+   MLC Services Immobiliers | Port-Gentil, Île Mandji (Gabon)
+   Moteur interactif & animations v6 (60fps, Collection & Conciergerie Privée)
    ========================================================================== */
 (function () {
   "use strict";
 
   const WA_NUMBER = "241077431669";
-  const ASSET_V = "5.0";
+  const ASSET_V = "6.0";
   const STORAGE_KEY = "mlc_shortlist_v4";
   const props = Array.isArray(window.MLC_PROPERTIES) ? window.MLC_PROPERTIES : [];
-  const zones = Array.isArray(window.MLC_ZONES) ? window.MLC_ZONES : [];
 
   const hasGSAP = typeof window.gsap !== "undefined";
   const hasST = hasGSAP && typeof window.ScrollTrigger !== "undefined";
@@ -20,21 +19,6 @@
   if (hasST) {
     gsap.registerPlugin(ScrollTrigger);
   }
-
-  /* --------------------------------------------------------------------------
-     ÉTAT GLOBAL : Boussole Mandji + Carnet de Visite
-     -------------------------------------------------------------------------- */
-  const state = {
-    mode: "phrase",
-    type: "all",       // "all" | "location" | "vente" | "terrain"
-    category: "all",   // "all" | "villa" | "appart" | "terrain"
-    zone: "all",       // "all" | zone.id
-    rooms: "all",      // "all" | "1-2" | "3+" | "4+"
-    vibe: null,        // null | "expat" | "ocean" | "famille" | "invest"
-    amenities: [],     // array of strings
-    budgetPct: 100,    // 0..100 slider
-    openToken: null,
-  };
 
   let shortlist = [];
   try {
@@ -95,13 +79,21 @@
   function initReadbar() {
     const bar = document.querySelector(".readbar span");
     if (!bar) return;
+    let ticking = false;
     const update = () => {
+      ticking = false;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       bar.style.transform = `scaleX(${pct})`;
     };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     update();
   }
 
@@ -140,9 +132,10 @@
             .join(" · ");
           const badgeLabel =
             p.type === "vente" ? "À vendre" : p.type === "location" ? "À louer" : "Terrain titré";
+          const saved = shortlist.includes(p.id);
 
           return `
-            <article class="ccard" data-open="${p.id}" data-cursor="Découvrir">
+            <article class="ccard" data-open="${p.id}">
               <div class="ccard__top">
                 <span class="ccard__num">${num}</span>
                 <span class="ccard__loc">${p.quartier}</span>
@@ -154,10 +147,16 @@
                      srcset="${imgSrcset(p.cover)}"
                      sizes="(max-width: 1023px) 84vw, 390px"
                      alt="${p.title}, ${p.quartier}"
-                     loading="lazy" />
+                     loading="lazy"
+                     decoding="async" />
                 <div class="ccard__overlay">
                   <div class="ccard__price">${p.price} <small>${p.unit}</small></div>
-                  <span class="ccard__btn" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow"/></svg></span>
+                  <div class="ccard__actions">
+                    <button type="button" class="ccard__fav ${saved ? "is-saved" : ""}" data-fav="${p.id}" aria-label="${saved ? "Retirer de ma sélection" : "Ajouter au carnet de visite"}">
+                      <svg width="17" height="17"><use href="#i-heart"/></svg>
+                    </button>
+                    <span class="ccard__btn" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow"/></svg></span>
+                  </div>
                 </div>
               </div>
               <div class="ccard__body">
@@ -179,612 +178,6 @@
         )
         .join("");
     }
-  }
-
-  function buildPropertyCard(p, matchInfo) {
-    const badgeLabel = p.type === "vente" ? "Vente" : p.type === "location" ? "Location" : "Terrain";
-    const specsList = Object.entries(p.specs || {})
-      .slice(0, 3)
-      .map(([k, v]) => `<li>${k} : ${v}</li>`)
-      .join("");
-    const saved = shortlist.includes(p.id);
-    const photoCount = (p.gallery || [p.cover]).length;
-    const matchBadge =
-      matchInfo && matchInfo.showScore
-        ? `<span class="pcard__match">${matchInfo.score}% compatible</span>`
-        : "";
-
-    return `
-      <article class="pcard" data-id="${p.id}" data-open="${p.id}" data-cursor="Ouvrir">
-        <div class="pcard__media">
-          <img class="pcard__img"
-               src="assets/img/m/${p.cover}?v=${ASSET_V}"
-               srcset="${imgSrcset(p.cover)}"
-               sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 31vw"
-               alt="${p.title}, ${p.quartier}"
-               loading="lazy" />
-          <div class="pcard__badges">
-            <div class="pcard__badges-l">
-              <span class="pcard__badge pcard__badge--${p.type}">${badgeLabel}</span>
-              ${matchBadge}
-            </div>
-            <button type="button" class="pcard__fav ${saved ? "is-saved" : ""}" data-fav="${p.id}" aria-label="${saved ? "Retirer de ma sélection" : "Ajouter au carnet de visite"}">
-              <svg width="18" height="18"><use href="#i-heart"/></svg>
-            </button>
-          </div>
-          <div class="pcard__bottom">
-            <div class="pcard__price">${p.price}<small>${p.unit}</small></div>
-            <div class="pcard__meta-r">
-              <span class="pcard__photos">${photoCount} photos</span>
-              <span class="pcard__open" aria-hidden="true"><svg width="15" height="15"><use href="#i-arrow"/></svg></span>
-            </div>
-          </div>
-        </div>
-        <div class="pcard__body">
-          <div class="pcard__top-row">
-            <p class="pcard__cat">${p.category}</p>
-            <span class="pcard__quartier">${p.quartier}</span>
-          </div>
-          <h3 class="pcard__title">${p.title}</h3>
-          ${p.highlight ? `<p class="pcard__highlight">${p.highlight}</p>` : ""}
-          <ul class="pcard__specs">${specsList}</ul>
-        </div>
-      </article>
-    `;
-  }
-
-  /* --------------------------------------------------------------------------
-     5. MOTEUR DE RECHERCHE INNOVANT « BOUSSOLE MANDJI »
-     -------------------------------------------------------------------------- */
-  function categoryMatches(p, cat) {
-    if (cat === "all") return true;
-    const text = `${p.category} ${p.title}`.toLowerCase();
-    if (cat === "villa") return text.includes("villa") || text.includes("maison");
-    if (cat === "appart") return text.includes("appartement") || text.includes("duplex") || text.includes("studio");
-    if (cat === "terrain") return p.type === "terrain" || text.includes("terrain") || text.includes("parcelle");
-    return true;
-  }
-
-  function roomsMatches(p, roomsRule) {
-    if (roomsRule === "all") return true;
-    if (roomsRule === "1-2") return p.rooms >= 1 && p.rooms <= 2;
-    if (roomsRule === "3+") return p.rooms >= 3;
-    if (roomsRule === "4+") return p.rooms >= 4;
-    return true;
-  }
-
-  function getBudgetCeiling() {
-    if (state.budgetPct >= 100) return { active: false, value: Infinity, label: "Libre" };
-    if (state.type === "location") {
-      // 300 000 -> 2 000 000 FCFA / mois
-      const val = Math.round((300000 + (state.budgetPct / 100) * 1700000) / 50000) * 50000;
-      return {
-        active: true,
-        value: val,
-        label: `≤ ${val.toLocaleString("fr-FR")} FCFA / mois`,
-      };
-    }
-    if (state.type === "vente" || state.type === "terrain") {
-      // 40 M -> 300 M FCFA
-      const val = Math.round((40000000 + (state.budgetPct / 100) * 260000000) / 5000000) * 5000000;
-      return {
-        active: true,
-        value: val,
-        label: `≤ ${Math.round(val / 1000000)} M FCFA`,
-      };
-    }
-    // Mode mixte : pourcentage proportionnel entre max location (2M) et max vente (300M)
-    const locCap = Math.round((300000 + (state.budgetPct / 100) * 1700000) / 50000) * 50000;
-    const buyCap = Math.round((40000000 + (state.budgetPct / 100) * 260000000) / 5000000) * 5000000;
-    return {
-      active: true,
-      mixed: true,
-      locCap,
-      buyCap,
-      label: `≤ ${Math.round(buyCap / 1000000)} M (achat) · ≤ ${(locCap / 1000).toFixed(0)}k (loc.)`,
-    };
-  }
-
-  function budgetMatches(p, budgetInfo) {
-    if (!budgetInfo.active) return true;
-    if (budgetInfo.mixed) {
-      return p.type === "location" ? p.priceValue <= budgetInfo.locCap : p.priceValue <= budgetInfo.buyCap;
-    }
-    return p.priceValue <= budgetInfo.value;
-  }
-
-  function computeMatches() {
-    const budgetInfo = getBudgetCeiling();
-    const hasCriteria =
-      state.type !== "all" ||
-      state.category !== "all" ||
-      state.zone !== "all" ||
-      state.rooms !== "all" ||
-      Boolean(state.vibe) ||
-      state.amenities.length > 0 ||
-      budgetInfo.active;
-
-    const evaluated = props.map((p) => {
-      let strict = true;
-      let points = 0;
-      let totalWeight = 0;
-
-      if (state.type !== "all") {
-        totalWeight += 30;
-        if (p.type === state.type) points += 30;
-        else strict = false;
-      }
-      if (state.category !== "all") {
-        totalWeight += 25;
-        if (categoryMatches(p, state.category)) points += 25;
-        else strict = false;
-      }
-      if (state.zone !== "all") {
-        totalWeight += 25;
-        if (p.zone === state.zone) points += 25;
-        else strict = false;
-      }
-      if (state.rooms !== "all") {
-        totalWeight += 20;
-        if (roomsMatches(p, state.rooms)) points += 20;
-        else strict = false;
-      }
-      if (state.vibe) {
-        totalWeight += 25;
-        if ((p.vibes || []).includes(state.vibe)) points += 25;
-        else strict = false;
-      }
-      if (state.amenities.length) {
-        state.amenities.forEach((am) => {
-          totalWeight += 14;
-          if ((p.amenities || []).includes(am)) points += 14;
-          else strict = false;
-        });
-      }
-      if (budgetInfo.active) {
-        totalWeight += 20;
-        if (budgetMatches(p, budgetInfo)) points += 20;
-        else strict = false;
-      }
-
-      const score = totalWeight > 0 ? Math.max(42, Math.round((points / totalWeight) * 100)) : 100;
-      return { prop: p, strict, score, showScore: hasCriteria };
-    });
-
-    evaluated.sort((a, b) => {
-      if (a.strict !== b.strict) return a.strict ? -1 : 1;
-      if (b.score !== a.score) return b.score - a.score;
-      return (b.prop.featured ? 1 : 0) - (a.prop.featured ? 1 : 0);
-    });
-
-    return { evaluated, hasCriteria, budgetInfo };
-  }
-
-  function buildCriteriaSummaryText() {
-    const parts = [];
-    const typeMap = { all: "Louer ou acheter", location: "Location", vente: "Achat", terrain: "Terrain" };
-    const catMap = { villa: "Villa / Maison", appart: "Appartement / Studio", terrain: "Terrain" };
-    const roomMap = { "1-2": "1 à 2 ch.", "3+": "3+ ch.", "4+": "4+ ch." };
-    const vibeMap = {
-      expat: "Profil Expatrié",
-      ocean: "Appel de l'Océan",
-      famille: "Vie de Famille",
-      invest: "Investir & Bâtir",
-    };
-
-    if (state.type !== "all") parts.push(`Projet : ${typeMap[state.type]}`);
-    if (state.category !== "all") parts.push(`Type : ${catMap[state.category]}`);
-    if (state.zone !== "all") {
-      const z = zones.find((item) => item.id === state.zone);
-      if (z) parts.push(`Secteur : ${z.name}`);
-    }
-    if (state.rooms !== "all") parts.push(`Capacité : ${roomMap[state.rooms]}`);
-    if (state.vibe) parts.push(`Style : ${vibeMap[state.vibe]}`);
-    if (state.amenities.length) parts.push(`Atouts : ${state.amenities.join(", ")}`);
-    const b = getBudgetCeiling();
-    if (b.active) parts.push(`Budget : ${b.label}`);
-
-    if (!parts.length) return "Mbolo MLC Services Immobiliers, je souhaite découvrir vos biens disponibles à Port-Gentil.";
-    return `Mbolo MLC Services Immobiliers, voici mes critères de recherche à Port-Gentil :\n• ${parts.join("\n• ")}`;
-  }
-
-  function updateZoneCard(zoneId, matchingCount) {
-    const card = document.querySelector("[data-zone-card]");
-    if (!card) return;
-    const nameEl = card.querySelector(".mzone__name");
-    const subEl = card.querySelector(".mzone__sub");
-    const descEl = card.querySelector(".mzone__desc");
-    const hintEl = card.querySelector(".mzone__hint");
-    const clearBtn = card.querySelector("[data-reset-zone]");
-
-    const z = zones.find((item) => item.id === zoneId);
-    if (!z) {
-      if (nameEl) nameEl.textContent = "Toute l'île Mandji";
-      if (subEl) subEl.textContent = `${zones.length} pôles résidentiels & fonciers à Port-Gentil`;
-      if (descEl) descEl.textContent = "Touchez un point sur la carte ou un quartier ci-dessus pour explorer son ambiance, sa fourchette de prix et ses biens disponibles.";
-      if (hintEl) hintEl.textContent = "Du Cap Lopez à Ntchengué";
-      if (clearBtn) clearBtn.hidden = true;
-    } else {
-      if (nameEl) nameEl.textContent = z.name;
-      if (subEl) subEl.textContent = z.subtitle;
-      if (descEl) descEl.textContent = z.ambiance;
-      if (hintEl) hintEl.textContent = `${z.budgetHint} · ${matchingCount} bien(s) sur ce secteur`;
-      if (clearBtn) clearBtn.hidden = false;
-    }
-  }
-
-  function syncTokenLabels() {
-    const typeLabels = { all: "louer ou acheter", location: "louer", vente: "acheter", terrain: "acquérir un terrain" };
-    const catLabels = { all: "de tout type", villa: "villa ou maison", appart: "appartement ou studio", terrain: "terrain constructible" };
-    const roomLabels = { all: "n'importe quelle capacité", "1-2": "1 à 2 chambres", "3+": "3 chambres et +", "4+": "4 chambres et +" };
-    const z = zones.find((item) => item.id === state.zone);
-
-    const setLbl = (k, txt) => {
-      const el = document.querySelector(`[data-token-label="${k}"]`);
-      if (el) el.textContent = txt;
-    };
-    setLbl("type", typeLabels[state.type] || typeLabels.all);
-    setLbl("category", catLabels[state.category] || catLabels.all);
-    setLbl("zone", z ? z.short : "toute l'île Mandji");
-    setLbl("rooms", roomLabels[state.rooms] || roomLabels.all);
-  }
-
-  let leafletMap = null;
-  let leafletBounds = null;
-  const leafletMarkers = {};
-
-  function syncLeafletState(shouldFly = true) {
-    if (!leafletMap) return;
-    Object.entries(leafletMarkers).forEach(([id, marker]) => {
-      const el = marker.getElement();
-      if (el) el.classList.toggle("is-active", id === state.zone);
-    });
-    if (!shouldFly) return;
-    if (state.zone !== "all") {
-      const z = zones.find((item) => item.id === state.zone);
-      if (z && typeof z.lat === "number" && typeof z.lng === "number") {
-        leafletMap.flyTo([z.lat, z.lng], 14, { duration: 0.8 });
-      }
-    } else if (leafletBounds) {
-      leafletMap.flyToBounds(leafletBounds, { padding: [30, 30] });
-    }
-  }
-
-  function ensureMap() {
-    const mapEl = document.querySelector("[data-map]");
-    if (!mapEl) return;
-
-    if (typeof window.L === "undefined") {
-      if (!mapEl.querySelector(".mandji-leaflet__offline")) {
-        mapEl.innerHTML =
-          '<p class="mandji-leaflet__offline">Carte indisponible hors connexion. Utilisez les quartiers ci-contre.</p>';
-      }
-      return;
-    }
-
-    if (!leafletMap) {
-      leafletMap = L.map(mapEl, { scrollWheelZoom: false });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">Contributeurs OpenStreetMap</a>',
-      }).addTo(leafletMap);
-
-      const latLngs = [];
-      zones.forEach((z) => {
-        if (typeof z.lat !== "number" || typeof z.lng !== "number") return;
-        latLngs.push([z.lat, z.lng]);
-        const icon = L.divIcon({
-          className: "mpin",
-          html: `<span class="mpin__dot"></span><span class="mpin__lbl">${z.short}</span>`,
-          iconSize: null,
-        });
-        const marker = L.marker([z.lat, z.lng], { icon }).addTo(leafletMap);
-        const el = marker.getElement();
-        if (el) {
-          el.dataset.zone = z.id;
-          el.title = z.name;
-          el.setAttribute("role", "button");
-          el.setAttribute("aria-label", `Secteur ${z.name}`);
-        }
-        marker.on("click", () => {
-          state.zone = state.zone === z.id ? "all" : z.id;
-          applyFinder(true);
-        });
-        leafletMarkers[z.id] = marker;
-      });
-
-      if (latLngs.length) {
-        leafletBounds = L.latLngBounds(latLngs);
-        leafletMap.fitBounds(leafletBounds, { padding: [30, 30] });
-      }
-
-      const syncZoomClass = () => mapEl.classList.toggle("is-zoomed", leafletMap.getZoom() >= 14);
-      leafletMap.on("zoomend", syncZoomClass);
-      syncZoomClass();
-    }
-
-    setTimeout(() => {
-      if (leafletMap) {
-        leafletMap.invalidateSize();
-        syncLeafletState(false);
-      }
-    }, 60);
-  }
-
-  function applyFinder(animateCards = true) {
-    const grid = document.querySelector("[data-grid]");
-    const countEl = document.querySelector("[data-result-count]");
-    const tagsEl = document.querySelector("[data-active-tags]");
-    const resetBtn = document.querySelector("[data-reset-all]");
-    const fallbackEl = document.querySelector("[data-fallback]");
-    const budgetValEl = document.querySelector("[data-budget-val]");
-    const extrasCountEl = document.querySelector("[data-extras-count]");
-
-    syncTokenLabels();
-
-    const { evaluated, hasCriteria, budgetInfo } = computeMatches();
-    const strictItems = evaluated.filter((item) => item.strict);
-    const showingFallback = hasCriteria && strictItems.length === 0;
-    const toDisplay = showingFallback ? evaluated.slice(0, 3) : strictItems;
-
-    if (budgetValEl) budgetValEl.textContent = budgetInfo.label;
-
-    const extrasCount = state.amenities.length + (budgetInfo.active ? 1 : 0);
-    if (extrasCountEl) extrasCountEl.textContent = extrasCount ? `(${extrasCount} actif${extrasCount > 1 ? "s" : ""})` : "";
-
-    if (countEl) {
-      if (showingFallback) {
-        countEl.textContent = `0 correspondance exacte · ${toDisplay.length} suggestions proches`;
-      } else {
-        countEl.textContent = `${toDisplay.length} adresse${toDisplay.length > 1 ? "s" : ""}`;
-      }
-    }
-
-    if (fallbackEl) fallbackEl.hidden = !showingFallback;
-    if (resetBtn) resetBtn.hidden = !hasCriteria;
-
-    // Active summary tags
-    if (tagsEl) {
-      const chips = [];
-      if (state.type !== "all") chips.push(state.type);
-      if (state.category !== "all") chips.push(state.category);
-      if (state.zone !== "all") {
-        const z = zones.find((item) => item.id === state.zone);
-        if (z) chips.push(z.short);
-      }
-      if (state.rooms !== "all") chips.push(`${state.rooms} ch.`);
-      if (state.vibe) chips.push(state.vibe);
-      state.amenities.forEach((a) => chips.push(a));
-      tagsEl.innerHTML = chips.map((c) => `<span class="atag">${c}</span>`).join("");
-    }
-
-    // Sync map markers & pills
-    syncLeafletState(true);
-    document.querySelectorAll(".zpill").forEach((p) => p.classList.toggle("is-active", p.dataset.zone === state.zone));
-    document.querySelectorAll(".vibe-card").forEach((v) => v.classList.toggle("is-active", v.dataset.vibe === state.vibe));
-    document.querySelectorAll(".achip").forEach((a) => a.classList.toggle("is-active", state.amenities.includes(a.dataset.amenity)));
-
-    const zoneMatchesCount = state.zone === "all" ? props.length : props.filter((p) => p.zone === state.zone).length;
-    updateZoneCard(state.zone, zoneMatchesCount);
-
-    // Update WhatsApp criterion links
-    const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(buildCriteriaSummaryText())}`;
-    document.querySelectorAll("[data-criteria-wa], [data-criteria-wa-fallback]").forEach((a) => {
-      a.href = waUrl;
-    });
-
-    if (grid) {
-      grid.innerHTML = toDisplay.map((item) => buildPropertyCard(item.prop, item)).join("");
-      if (animateCards && hasGSAP && !prefersReduced) {
-        gsap.fromTo(
-          grid.querySelectorAll(".pcard"),
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: "power2.out" }
-        );
-      }
-    }
-    if (hasST) ScrollTrigger.refresh();
-  }
-
-  function initFinder() {
-    const finder = document.querySelector("[data-finder]");
-    if (!finder) return;
-
-    // 1. Render zone pills (Leaflet map is initialized lazily on setMode("map"))
-    const pillsWrap = finder.querySelector("[data-map-pills]");
-
-    if (pillsWrap) {
-      pillsWrap.innerHTML =
-        `<button type="button" class="zpill is-active" data-zone="all">Toute l'île</button>` +
-        zones.map((z) => `<button type="button" class="zpill" data-zone="${z.id}">${z.short}</button>`).join("");
-
-      pillsWrap.querySelectorAll(".zpill").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.zone = btn.dataset.zone;
-          applyFinder(true);
-        });
-      });
-    }
-
-    // 2. Mode tabs
-    const modeBtns = finder.querySelectorAll("[data-mode]");
-    const panels = finder.querySelectorAll("[data-panel]");
-
-    const setMode = (modeName) => {
-      state.mode = modeName;
-      modeBtns.forEach((b) => {
-        const active = b.dataset.mode === modeName;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      panels.forEach((p) => {
-        const active = p.dataset.panel === modeName;
-        p.hidden = !active;
-        p.classList.toggle("is-active", active);
-      });
-      if (modeName === "map") {
-        ensureMap();
-      }
-      if (hasST) setTimeout(() => ScrollTrigger.refresh(), 80);
-    };
-
-    modeBtns.forEach((btn) => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
-
-    // 3. Phrase tokens & options tray
-    const tray = finder.querySelector("[data-token-tray]");
-    const tokenOptions = {
-      type: [
-        { val: "all", label: "Louer ou acheter" },
-        { val: "location", label: "Louer" },
-        { val: "vente", label: "Acheter" },
-        { val: "terrain", label: "Acquérir un terrain" },
-      ],
-      category: [
-        { val: "all", label: "De tout type" },
-        { val: "villa", label: "Villa ou maison" },
-        { val: "appart", label: "Appartement, duplex ou studio" },
-        { val: "terrain", label: "Terrain constructible" },
-      ],
-      zone: [
-        { val: "all", label: "Toute l'île Mandji" },
-        ...zones.map((z) => ({ val: z.id, label: z.name })),
-      ],
-      rooms: [
-        { val: "all", label: "N'importe quelle capacité" },
-        { val: "1-2", label: "1 à 2 chambres" },
-        { val: "3+", label: "3 chambres et +" },
-        { val: "4+", label: "4 chambres et +" },
-      ],
-    };
-
-    const closeTray = () => {
-      state.openToken = null;
-      if (tray) tray.hidden = true;
-      finder.querySelectorAll("[data-token]").forEach((t) => t.setAttribute("aria-expanded", "false"));
-    };
-
-    finder.querySelectorAll("[data-token]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.token;
-        if (state.openToken === key) {
-          closeTray();
-          return;
-        }
-        state.openToken = key;
-        finder.querySelectorAll("[data-token]").forEach((t) => t.setAttribute("aria-expanded", t === btn ? "true" : "false"));
-        if (tray && tokenOptions[key]) {
-          tray.innerHTML = tokenOptions[key]
-            .map(
-              (opt) =>
-                `<button type="button" class="pchoice ${state[key] === opt.val ? "is-active" : ""}" data-choice="${opt.val}">${opt.label}</button>`
-            )
-            .join("");
-          tray.hidden = false;
-          tray.querySelectorAll(".pchoice").forEach((choiceBtn) => {
-            choiceBtn.addEventListener("click", () => {
-              state[key] = choiceBtn.dataset.choice;
-              if (key === "type" && state.type === "terrain") {
-                state.category = "terrain";
-              }
-              closeTray();
-              applyFinder(true);
-            });
-          });
-        }
-      });
-    });
-
-    // 4. Vibe cards
-    finder.querySelectorAll(".vibe-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        const v = card.dataset.vibe;
-        state.vibe = state.vibe === v ? null : v;
-        applyFinder(true);
-      });
-    });
-
-    // 5. Amenities & Budget slider & Extras toggle
-    const extrasToggle = finder.querySelector("[data-toggle-extras]");
-    const extrasPanel = finder.querySelector("[data-extras]");
-    if (extrasToggle && extrasPanel) {
-      extrasToggle.addEventListener("click", () => {
-        const open = extrasPanel.classList.toggle("is-open");
-        extrasToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        if (hasST) setTimeout(() => ScrollTrigger.refresh(), 120);
-      });
-    }
-
-    finder.querySelectorAll(".achip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const am = chip.dataset.amenity;
-        const idx = state.amenities.indexOf(am);
-        if (idx >= 0) state.amenities.splice(idx, 1);
-        else state.amenities.push(am);
-        applyFinder(true);
-      });
-    });
-
-    const slider = finder.querySelector("[data-budget-slider]");
-    if (slider) {
-      slider.addEventListener("input", () => {
-        state.budgetPct = Number(slider.value);
-        applyFinder(false);
-      });
-    }
-
-    // 6. Reset handlers
-    const resetZoneBtn = finder.querySelector("[data-reset-zone]");
-    if (resetZoneBtn) {
-      resetZoneBtn.addEventListener("click", () => {
-        state.zone = "all";
-        applyFinder(true);
-      });
-    }
-
-    const resetAllBtn = finder.querySelector("[data-reset-all]");
-    if (resetAllBtn) {
-      resetAllBtn.addEventListener("click", () => {
-        state.type = "all";
-        state.category = "all";
-        state.zone = "all";
-        state.rooms = "all";
-        state.vibe = null;
-        state.amenities = [];
-        state.budgetPct = 100;
-        if (slider) slider.value = "100";
-        closeTray();
-        applyFinder(true);
-      });
-    }
-
-    // Expose helper for district marquee jumps
-    window.__mlcSelectZone = (zoneId) => {
-      state.zone = zoneId || "all";
-      setMode("map");
-      applyFinder(true);
-    };
-
-    applyFinder(false);
-  }
-
-  /* --------------------------------------------------------------------------
-     6. RACCORDEMENT DU BANDEAU QUARTIERS (.districts) -> BOUSSOLE MANDJI
-     -------------------------------------------------------------------------- */
-  function initDistrictJumps() {
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-jump-zone]");
-      if (!btn) return;
-      const zId = btn.dataset.jumpZone;
-      if (typeof window.__mlcSelectZone === "function") {
-        window.__mlcSelectZone(zId);
-      }
-      const target = document.getElementById("annonces");
-      if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: -20 });
-        else target.scrollIntoView({ behavior: "smooth" });
-      }
-    });
   }
 
   /* --------------------------------------------------------------------------
@@ -863,7 +256,7 @@
       .map(
         (p) => `
       <div class="scard">
-        <img src="assets/img/m/${p.cover}?v=${ASSET_V}" alt="${p.title}" />
+        <img src="assets/img/m/${p.cover}?v=${ASSET_V}" alt="${p.title}" decoding="async" />
         <div class="scard__info">
           <span class="scard__loc">${p.quartier}</span>
           <strong class="scard__title">${p.title}</strong>
@@ -999,7 +392,7 @@
       slidesEl.innerHTML = imgs
         .map(
           (src, idx) =>
-            `<div class="modal__slide"><img src="assets/img/${src}?v=${ASSET_V}" alt="${prop.title}, photo ${idx + 1}" /></div>`
+            `<div class="modal__slide"><img src="assets/img/${src}?v=${ASSET_V}" alt="${prop.title}, photo ${idx + 1}" decoding="async" /></div>`
         )
         .join("");
       slidesEl.scrollLeft = 0;
@@ -1018,7 +411,7 @@
       thumbsEl.innerHTML = imgs
         .map(
           (src, idx) =>
-            `<button type="button" class="modal__thumb ${idx === 0 ? "is-active" : ""}" data-slide="${idx}" aria-label="Photo ${idx + 1}"><img src="assets/img/m/${src}?v=${ASSET_V}" alt="" /></button>`
+            `<button type="button" class="modal__thumb ${idx === 0 ? "is-active" : ""}" data-slide="${idx}" aria-label="Photo ${idx + 1}"><img src="assets/img/m/${src}?v=${ASSET_V}" alt="" decoding="async" /></button>`
         )
         .join("");
 
@@ -1167,7 +560,7 @@
       if (hasST) ScrollTrigger.refresh();
     };
 
-    const safetyTimer = setTimeout(finishLoading, 6800);
+    const safetyTimer = setTimeout(finishLoading, 5200);
 
     if (!loader || !hasGSAP || prefersReduced) {
       clearTimeout(safetyTimer);
@@ -1185,6 +578,7 @@
     });
 
     const counter = { val: 0 };
+    let lastPct = -1;
     const tl = gsap.timeline({
       onComplete: () => {
         clearTimeout(safetyTimer);
@@ -1195,15 +589,15 @@
     tl.fromTo(
       markEl,
       { scale: 0.94, opacity: 0.85 },
-      { scale: 1, opacity: 1, duration: 2.8, ease: "sine.out" },
+      { scale: 1, opacity: 1, duration: 2.1, ease: "sine.out", force3D: true },
       0
     )
       .to(
         shapes,
         {
           strokeDashoffset: 0,
-          duration: 2.35,
-          stagger: 0.11,
+          duration: 1.9,
+          stagger: 0.09,
           ease: "sine.inOut",
         },
         0
@@ -1212,64 +606,71 @@
         counter,
         {
           val: 100,
-          duration: 2.85,
+          duration: 2.2,
           ease: "power2.inOut",
           onUpdate: () => {
-            if (numEl) numEl.textContent = String(Math.round(counter.val));
+            const pct = Math.round(counter.val);
+            if (numEl && pct !== lastPct) {
+              lastPct = pct;
+              numEl.textContent = String(pct);
+            }
           },
         },
         0
       )
       .add(() => {
         if (markEl) markEl.classList.add("is-sub-visible");
-      }, 1.85)
+      }, 1.45)
       .to(
         [inner, place, count],
         {
           opacity: 0,
           scale: 0.97,
           y: -10,
-          duration: 0.9,
-          stagger: 0.06,
+          duration: 0.65,
+          stagger: 0.05,
           ease: "sine.inOut",
+          force3D: true,
         },
-        3.15
+        2.35
       )
       .to(
         doorL,
         {
           xPercent: -102,
-          duration: 1.65,
+          duration: 1.25,
           ease: "expo.inOut",
+          force3D: true,
         },
-        3.45
+        2.55
       )
       .to(
         doorR,
         {
           xPercent: 102,
-          duration: 1.65,
+          duration: 1.25,
           ease: "expo.inOut",
+          force3D: true,
         },
-        3.45
+        2.55
       )
       .fromTo(
         ".hero__img",
-        { scale: 1.24, filter: "brightness(0.75) saturate(1.04) contrast(1.04)" },
-        { scale: 1, filter: "brightness(1) saturate(1.04) contrast(1.04)", duration: 2.4, ease: "expo.out" },
-        3.45
+        { scale: 1.14 },
+        { scale: 1, duration: 1.7, ease: "expo.out", force3D: true },
+        2.55
       )
       .fromTo(
         ".hero .hl__in",
         { yPercent: 112 },
-        { yPercent: 0, duration: 1.45, stagger: 0.16, ease: "expo.out" },
-        3.95
+        { yPercent: 0, duration: 1.15, stagger: 0.12, ease: "expo.out", force3D: true },
+        2.9
       )
       .fromTo(
         [".hero__foot", ".hero__meta"],
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 1.25, stagger: 0.12, ease: "power3.out" },
-        4.15
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 1.0, stagger: 0.1, ease: "power3.out", force3D: true },
+        3.05
       );
   }
 
@@ -1314,7 +715,8 @@
       });
     });
 
-    function onScroll() {
+    function updateScroll() {
+      scrollTicking = false;
       const y = window.scrollY;
       const dy = y - lastY;
 
@@ -1365,21 +767,41 @@
       lastY = y;
     }
 
+    let scrollTicking = false;
+    const onScroll = () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    onScroll();
+    updateScroll();
   }
 
   /* --------------------------------------------------------------------------
      12. MENU PLEIN ÉCRAN (.menu)
      -------------------------------------------------------------------------- */
   let menuOpen = false;
+  let menuPreloaded = false;
+
+  function preloadMenuImages() {
+    if (menuPreloaded) return;
+    menuPreloaded = true;
+    document.querySelectorAll(".menu__links a[data-img]").forEach((a) => {
+      if (!a.dataset.img) return;
+      const pre = new Image();
+      pre.src = `assets/img/m/${a.dataset.img}?v=${ASSET_V}`;
+    });
+  }
 
   function openMenu() {
     const menu = document.getElementById("menu");
     const btn = document.querySelector(".nav__menu");
     if (!menu || menuOpen) return;
     menuOpen = true;
+    preloadMenuImages();
     document.body.classList.add("menu-open");
     menu.classList.add("is-open");
     menu.setAttribute("aria-hidden", "false");
@@ -1390,12 +812,12 @@
       gsap.fromTo(
         ".menu__bg",
         { clipPath: "inset(100% 0 0 0 round 50vw 50vw 0 0)" },
-        { clipPath: "inset(0% 0 0 0 round 0vw 0vw 0 0)", duration: 0.65, ease: "power3.inOut" }
+        { clipPath: "inset(0% 0 0 0 round 0vw 0vw 0 0)", duration: 0.6, ease: "power3.inOut" }
       );
       gsap.fromTo(
         ".menu__links li a",
         { yPercent: 100, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.05, delay: 0.2, ease: "power3.out" }
+        { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.045, delay: 0.16, ease: "power3.out", force3D: true }
       );
     }
   }
@@ -1427,16 +849,49 @@
 
   function initMenu() {
     const btn = document.querySelector(".nav__menu");
-    const visualImg = document.querySelector(".menu__visual img");
+    const visualImgs = Array.from(document.querySelectorAll(".menu__visual .menu__img"));
+    let activeLayer = 0;
+    let swapToken = 0;
+
     if (btn) {
       btn.addEventListener("click", () => (menuOpen ? closeMenu() : openMenu()));
     }
+
+    const swapVisual = (imgFile) => {
+      if (!visualImgs.length || !imgFile) return;
+      const nextUrl = `assets/img/m/${imgFile}?v=${ASSET_V}`;
+      const currentEl = visualImgs[activeLayer];
+      if (currentEl && currentEl.getAttribute("src") === nextUrl) return;
+
+      if (visualImgs.length < 2) {
+        currentEl.src = nextUrl;
+        return;
+      }
+
+      const nextLayer = 1 - activeLayer;
+      const nextEl = visualImgs[nextLayer];
+      const token = ++swapToken;
+
+      const reveal = () => {
+        if (token !== swapToken) return;
+        nextEl.classList.add("is-active");
+        if (currentEl) currentEl.classList.remove("is-active");
+        activeLayer = nextLayer;
+      };
+
+      nextEl.src = nextUrl;
+      if (typeof nextEl.decode === "function") {
+        nextEl.decode().then(reveal).catch(reveal);
+      } else if (nextEl.complete) {
+        reveal();
+      } else {
+        nextEl.onload = reveal;
+      }
+    };
+
     document.querySelectorAll(".menu__links a[data-img]").forEach((a) => {
-      a.addEventListener("mouseenter", () => {
-        if (visualImg && a.dataset.img) {
-          visualImg.src = `assets/img/m/${a.dataset.img}?v=${ASSET_V}`;
-        }
-      });
+      a.addEventListener("mouseenter", () => swapVisual(a.dataset.img));
+      a.addEventListener("focus", () => swapVisual(a.dataset.img));
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1623,29 +1078,6 @@
           },
         });
       } catch (_) {}
-    });
-
-    document.querySelectorAll("[data-count]").forEach((el) => {
-      const target = parseInt(el.dataset.count, 10) || 0;
-      const suffix = el.dataset.suffix || "";
-      const stateCounter = { v: 0 };
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 88%",
-        onEnter: () => {
-          gsap.to(stateCounter, {
-            v: target,
-            duration: 1.2,
-            ease: "power2.out",
-            onUpdate: () => {
-              el.textContent = String(Math.round(stateCounter.v)) + suffix;
-            },
-            onComplete: () => {
-              el.textContent = String(target) + suffix;
-            },
-          });
-        },
-      });
     });
 
     document.querySelectorAll(".crenel__blocks").forEach((wrap) => {
@@ -1858,10 +1290,10 @@
 
       tl.fromTo(curCh, { clipPath: startClip }, { clipPath: endClip, duration: 1, ease: "none" }, pos);
       if (curImg) {
-        tl.fromTo(curImg, { scale: 1.3 }, { scale: 1.04, duration: 1, ease: "none" }, pos);
+        tl.fromTo(curImg, { scale: 1.3 }, { scale: 1.04, duration: 1, ease: "none", force3D: true }, pos);
       }
       if (prevImg) {
-        tl.to(prevImg, { scale: 1.15, filter: "brightness(0.45)", duration: 1, ease: "none" }, pos);
+        tl.to(prevImg, { scale: 1.15, opacity: 0.45, duration: 1, ease: "none", force3D: true }, pos);
       }
       if (prevBody) {
         tl.to(prevBody, { yPercent: -30, opacity: 0, duration: 0.45, ease: "none" }, pos);
@@ -1934,101 +1366,6 @@
   }
 
   /* --------------------------------------------------------------------------
-     18. TÉMOIGNAGES (.quotes) — Slider + Swipe Tactile
-     -------------------------------------------------------------------------- */
-  function initQuotes() {
-    const quotes = Array.from(document.querySelectorAll(".quote"));
-    const idxEl = document.querySelector("[data-q-index]");
-    const stage = document.querySelector("[data-quotes]");
-    if (!quotes.length) return;
-
-    let cur = 0;
-    const go = (next) => {
-      cur = (next + quotes.length) % quotes.length;
-      quotes.forEach((q, i) => q.classList.toggle("is-active", i === cur));
-      if (idxEl) idxEl.textContent = String(cur + 1).padStart(2, "0");
-    };
-
-    document.querySelectorAll("[data-q]").forEach((btn) => {
-      btn.addEventListener("click", () => go(cur + Number(btn.dataset.q)));
-    });
-
-    if (stage) {
-      let startX = 0;
-      stage.addEventListener(
-        "touchstart",
-        (e) => {
-          startX = e.touches[0].clientX;
-        },
-        { passive: true }
-      );
-      stage.addEventListener(
-        "touchend",
-        (e) => {
-          const dx = e.changedTouches[0].clientX - startX;
-          if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
-        },
-        { passive: true }
-      );
-    }
-
-    setInterval(() => go(cur + 1), 7500);
-  }
-
-  /* --------------------------------------------------------------------------
-     19. CURSEUR SUR-MESURE & BOUTONS MAGNÉTIQUES (Desktop Fine Pointer)
-     -------------------------------------------------------------------------- */
-  function initCursorAndMagnetic() {
-    if (!isFinePointer() || !hasGSAP || prefersReduced) return;
-
-    const cursor = document.querySelector(".cursor");
-    const dot = document.querySelector(".cursor__dot");
-    const ring = document.querySelector(".cursor__ring");
-    const label = document.querySelector(".cursor__label");
-
-    if (cursor && dot && ring) {
-      const dotX = gsap.quickTo(dot, "x", { duration: 0.12, ease: "power3" });
-      const dotY = gsap.quickTo(dot, "y", { duration: 0.12, ease: "power3" });
-      const ringX = gsap.quickTo(ring, "x", { duration: 0.38, ease: "power3" });
-      const ringY = gsap.quickTo(ring, "y", { duration: 0.38, ease: "power3" });
-
-      window.addEventListener(
-        "mousemove",
-        (e) => {
-          dotX(e.clientX);
-          dotY(e.clientY);
-          ringX(e.clientX);
-          ringY(e.clientY);
-        },
-        { passive: true }
-      );
-
-      document.addEventListener("mouseover", (e) => {
-        const hoverEl = e.target.closest("[data-cursor], a, button");
-        if (hoverEl) {
-          cursor.classList.add("is-hover");
-          if (label) label.textContent = hoverEl.dataset.cursor || "";
-        } else {
-          cursor.classList.remove("is-hover");
-          if (label) label.textContent = "";
-        }
-      });
-    }
-
-    document.querySelectorAll("[data-magnetic]").forEach((el) => {
-      el.addEventListener("mousemove", (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - (r.left + r.width / 2)) * 0.25;
-        const y = (e.clientY - (r.top + r.height / 2)) * 0.25;
-        gsap.to(el, { x, y, duration: 0.35, ease: "power2.out" });
-      });
-      el.addEventListener("mouseleave", () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.4)" });
-      });
-    });
-  }
-
-  /* --------------------------------------------------------------------------
      INITIALISATION GLOBALE
      -------------------------------------------------------------------------- */
   function boot() {
@@ -2036,8 +1373,6 @@
     initReadbar();
     renderCrenels();
     renderCollection();
-    initFinder();
-    initDistrictJumps();
     initShortlist();
     initModalDelegation();
     initLenis();
@@ -2049,8 +1384,6 @@
     initServices();
     initChapters();
     initMarqueesAndFilm();
-    initQuotes();
-    initCursorAndMagnetic();
   }
 
   if (document.readyState === "loading") {
